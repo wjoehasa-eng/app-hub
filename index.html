@@ -151,6 +151,20 @@
   .star[aria-pressed="true"]{color:var(--star)}
   .star:active{background:#F2F4F6}
 
+  /* 편집 모드 앱 행 — 순서 ▲▼ · 숨김 */
+  body.editing .row{padding:8px 10px 8px 12px;gap:8px}
+  body.editing .row .ds{display:none}
+  body.editing .catbtn{max-width:78px;height:30px;padding:0 4px 0 8px;font-size:11.5px;gap:2px}
+  .rctl{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+  .mvbtn{width:28px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);font-size:10px;background:#F2F4F6}
+  .mvbtn:active{background:#E5E8EB}
+  .mvbtn[disabled]{opacity:.22}
+  .hidebtn{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--ink3);background:#F2F4F6}
+  .hidebtn:active{background:#E5E8EB;color:var(--ink2)}
+  .showbtn{height:32px;padding:0 10px;border-radius:9px;background:var(--blue-weak);color:var(--blue);font-size:12.5px;font-weight:700;flex:0 0 auto}
+  .showbtn:active{background:#D6E8FF}
+  .sec.hidden-sec .card{background:#F7F8FA}
+
   /* recent / favorites tiles */
   .quickcard{background:var(--card);border-radius:var(--r-card);padding:10px 6px 8px}
   .qgroup + .qgroup{margin-top:4px;padding-top:8px;border-top:1px solid #F2F4F6}
@@ -195,7 +209,9 @@
   .lrow{display:grid;grid-template-columns:30px 1fr auto;gap:8px 10px;align-items:center;padding:11px 0;border-bottom:1px solid #F2F4F6}
   .lrow:last-child{border-bottom:0}
   .lrow .ico{width:30px;height:30px;border-radius:9px}
-  .lrow .lname{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .lname{display:flex;align-items:center;gap:5px;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lrow .lname .tx{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .lrow .lbadge{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--ink3);background:#F2F4F6;border-radius:5px;padding:1px 5px}
   .lrow .mini{height:30px;padding:0 10px;font-size:12px}
   .lrow input{
     grid-column:1 / -1;width:100%;height:40px;border-radius:10px;border:0;background:#F2F4F6;
@@ -251,11 +267,11 @@
     </div>
     <nav class="chips" id="chips" aria-label="카테고리"></nav>
     <div class="editbar" id="editBar">
-      <span class="txt">앱을 누르면 카테고리를 옮길 수 있어요</span>
+      <span class="txt">▲▼로 순서 변경 · 눈 아이콘으로 숨김 · 앱을 누르면 분류 이동</span>
       <button class="mini" id="btnCatManage" type="button">카테고리 편집</button>
     </div>
     <main id="main"></main>
-    <p class="foot">앱 오른쪽 ★를 누르면 자주 쓰는 앱으로 모이고, <b>편집</b>에서 앱 분류와 카테고리를 직접 바꿀 수 있어요. ⚙️ 연결 설정에는 앱별 연결 주소를 넣습니다.</p>
+    <p class="foot">앱 오른쪽 ★를 누르면 자주 쓰는 앱으로 모이고, <b>편집</b>에서 앱 분류·순서를 바꾸고 안 쓰는 앱은 숨길 수 있어요. ⚙️ 연결 설정에는 앱별 연결 주소를 넣습니다.</p>
   </div>
 </div>
 
@@ -291,8 +307,8 @@
     </div>
 
     <div class="ssec">
-      <h3>설정 한 번에 옮기기 <span style="color:#8B95A1;font-weight:600;font-size:12px">(연결 주소·카테고리)</span></h3>
-      <p class="hint">아래 JSON을 복사해 두면 새 폰이나 PC에서 붙여넣기 한 번으로 같은 연결 설정과 앱 분류가 됩니다.</p>
+      <h3>설정 한 번에 옮기기 <span style="color:#8B95A1;font-weight:600;font-size:12px">(연결 주소·분류·순서·숨김)</span></h3>
+      <p class="hint">아래 JSON을 복사해 두면 새 폰이나 PC에서 붙여넣기 한 번으로 같은 연결 설정과 앱 분류·순서·숨김이 됩니다.</p>
       <textarea class="bulk" id="bulk" spellcheck="false" aria-label="연결 설정 JSON"></textarea>
       <div class="btns">
         <button class="btn" id="btnCopy" type="button">복사</button>
@@ -339,7 +355,7 @@
     </div>
     <div class="ssec">
       <button class="btn danger" id="btnResetCats" type="button">기본 분류로 초기화</button>
-      <p class="hint">카테고리 이름·순서와 앱 분류를 처음 상태로 되돌립니다. 연결 주소·즐겨찾기는 그대로 둡니다.</p>
+      <p class="hint">카테고리 이름·순서, 앱 분류, 앱 순서·숨김을 처음 상태로 되돌립니다. 연결 주소·즐겨찾기는 그대로 둡니다.</p>
     </div>
   </div>
 </section>
@@ -488,12 +504,41 @@
     });
     return out;
   }
+  /* 카테고리별 앱 순서 {카테고리id: [앱id, …]}. 모르는 앱·중복은 버린다 */
+  function sanitizeOrder(raw){
+    var out = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function(catId){
+      var arr = raw[catId];
+      if (!Array.isArray(arr)) return;
+      var seen = {}, ids = [];
+      arr.forEach(function(id){
+        if (typeof id !== "string" || !byId[id] || seen[id]) return;
+        seen[id] = 1;
+        ids.push(id);
+      });
+      if (ids.length) out[catId] = ids;
+    });
+    return out;
+  }
+  /* 숨긴 앱 id 목록 */
+  function sanitizeHidden(raw){
+    var out = [], seen = {};
+    if (!Array.isArray(raw)) return out;
+    raw.forEach(function(id){
+      if (typeof id !== "string" || !byId[id] || seen[id]) return;
+      seen[id] = 1;
+      out.push(id);
+    });
+    return out;
+  }
 
   /* ── 저장소 ── */
   var LS = {
     links:"apphub.links.v1", favs:"apphub.favs.v1", recent:"apphub.recent.v1",
     mode:"apphub.openMode.v1", cfg:"apphub.cfgUrl.v1",
-    cats:"apphub.cats.v1", appCat:"apphub.appCat.v1"
+    cats:"apphub.cats.v1", appCat:"apphub.appCat.v1",
+    order:"apphub.appOrder.v1", hidden:"apphub.hidden.v1"
   };
   function read(key, fallback){
     try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -511,6 +556,8 @@
     cfg: read(LS.cfg, ""),
     cats: sanitizeCats(read(LS.cats, null)) || cloneCats(DEFAULT_CATS),
     appCat: sanitizeAppCat(read(LS.appCat, {})),
+    order: sanitizeOrder(read(LS.order, {})),
+    hidden: sanitizeHidden(read(LS.hidden, [])),
     editing: false,
     q: "",
     cat: "all"
@@ -533,9 +580,22 @@
     if (ids.indexOf(app.c) >= 0) return app.c;
     return ids[0] || "uncat";
   }
-  function appsIn(id){ return APPS.filter(function(a){ return catOf(a) === id; }); }
+  function appsIn(id){
+    var base = APPS.filter(function(a){ return catOf(a) === id; });
+    var ord = state.order[id];
+    if (!ord || !ord.length) return base;
+    var rank = {};
+    ord.forEach(function(aid, i){ rank[aid] = i; });
+    return base.map(function(a, i){
+      return {a:a, r: Object.prototype.hasOwnProperty.call(rank, a.id) ? rank[a.id] : (ord.length + i)};
+    }).sort(function(x, y){ return x.r - y.r; }).map(function(x){ return x.a; });
+  }
+  function isHidden(id){ return state.hidden.indexOf(id) >= 0; }
+  function visibleAppsIn(id){ return appsIn(id).filter(function(a){ return !isHidden(a.id); }); }
   function saveCats(){ write(LS.cats, state.cats); }
   function saveAppCat(){ write(LS.appCat, state.appCat); }
+  function saveOrder(){ write(LS.order, state.order); }
+  function saveHidden(){ write(LS.hidden, state.hidden); }
   function newCatId(){
     var id;
     do {
@@ -601,7 +661,9 @@
   function resetCategories(){
     state.cats = cloneCats(DEFAULT_CATS);
     state.appCat = {};
-    try { localStorage.removeItem(LS.cats); localStorage.removeItem(LS.appCat); } catch(e){}
+    state.order = {};
+    state.hidden = [];
+    try { localStorage.removeItem(LS.cats); localStorage.removeItem(LS.appCat); localStorage.removeItem(LS.order); localStorage.removeItem(LS.hidden); } catch(e){}
     state.cat = "all";
     renderCats();
     renderChips();
@@ -678,7 +740,7 @@
   }
   var pendingRender = false;
   function recentApps(){
-    return state.recent.map(function(id){ return byId[id]; }).filter(Boolean);
+    return state.recent.map(function(id){ return byId[id]; }).filter(Boolean).filter(function(a){ return !isHidden(a.id); });
   }
   function fillTiles(card, list){
     card.innerHTML = "";
@@ -716,7 +778,8 @@
     var hay = (app.n + " " + app.d + " " + (app.k || "") + " " + catLabel(catOf(app))).toLowerCase().replace(/\s+/g, "");
     return hay.indexOf(q.toLowerCase().replace(/\s+/g, "")) >= 0;
   }
-  function rowNode(app){
+  function rowNode(app, opt){
+    opt = opt || {};
     var row = el("div", "row");
     row.setAttribute("role", "button");
     row.setAttribute("tabindex", "0");
@@ -745,6 +808,33 @@
         openPick(app);
       });
       row.appendChild(cb);
+
+      var rctl = el("div", "rctl");
+      if (!opt.noOrder) {
+        var vis = visibleAppsIn(cur);
+        var idx = -1;
+        vis.forEach(function(a, k){ if (a.id === app.id) idx = k; });
+        var up = el("button", "mvbtn", "▲");
+        up.type = "button";
+        up.disabled = idx <= 0;
+        up.setAttribute("aria-label", app.n + " 위로 이동");
+        up.addEventListener("click", function(ev){ ev.stopPropagation(); moveApp(app, -1); });
+        var dn = el("button", "mvbtn", "▼");
+        dn.type = "button";
+        dn.disabled = idx < 0 || idx >= vis.length - 1;
+        dn.setAttribute("aria-label", app.n + " 아래로 이동");
+        dn.addEventListener("click", function(ev){ ev.stopPropagation(); moveApp(app, 1); });
+        rctl.appendChild(up);
+        rctl.appendChild(dn);
+      }
+      var hb = el("button", "hidebtn");
+      hb.type = "button";
+      hb.setAttribute("aria-label", app.n + " 숨기기");
+      hb.title = "숨기기";
+      hb.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 6.2A9.9 9.9 0 0 1 12 6c5 0 9 4 10 6-.4.8-1.4 2.2-2.9 3.5"></path><path d="M6.3 7.7C4.3 9 2.8 10.9 2 12c1 2 5 6 10 6 1.6 0 3.1-.4 4.4-1.1"></path></svg>';
+      hb.addEventListener("click", function(ev){ ev.stopPropagation(); hideApp(app); });
+      rctl.appendChild(hb);
+      row.appendChild(rctl);
     } else {
       var star = el("button", "star");
       star.type = "button";
@@ -761,7 +851,7 @@
     }
 
     row.addEventListener("click", function(ev){
-      if (ev.target.closest(".star, .catbtn")) return;
+      if (ev.target.closest(".star, .catbtn, .rctl")) return;
       if (state.editing) { openPick(app); return; }
       pushRecent(app.id);
       openUrl(app);
@@ -783,6 +873,53 @@
     write(LS.favs, state.favs);
     render();
     toast(i >= 0 ? "즐겨찾기에서 뺐어요" : "자주 쓰는 앱에 담았어요");
+  }
+  /* ── 카테고리 안 순서 바꾸기 · 숨기기 ── */
+  function moveApp(app, dir){
+    var cat = catOf(app);
+    var full = appsIn(cat);
+    var vis = full.filter(function(a){ return !isHidden(a.id); });
+    var i = -1;
+    vis.forEach(function(a, k){ if (a.id === app.id) i = k; });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= vis.length) return;
+    var x = full.indexOf(vis[i]), y = full.indexOf(vis[j]);
+    var tmp = full[x]; full[x] = full[y]; full[y] = tmp;
+    state.order[cat] = full.map(function(a){ return a.id; });
+    saveOrder();
+    renderKeepScroll();
+  }
+  function hideApp(app){
+    if (isHidden(app.id)) return;
+    state.hidden.push(app.id);
+    saveHidden();
+    renderKeepScroll();
+    toast("‘" + app.n + "’" + josa(app.n, "을", "를") + " 숨겼어요 · 편집 맨 아래 ‘숨긴 앱’에서 되살릴 수 있어요");
+  }
+  function showApp(app){
+    state.hidden = state.hidden.filter(function(id){ return id !== app.id; });
+    saveHidden();
+    renderKeepScroll();
+    toast("‘" + app.n + "’" + josa(app.n, "을", "를") + " 다시 보이게 했어요");
+  }
+  function hiddenApps(){
+    return state.hidden.map(function(id){ return byId[id]; }).filter(Boolean);
+  }
+  /* 숨킨 앱 목록용 행 — 보이기 버튼 하나뿐 */
+  function hiddenRowNode(app){
+    var row = el("div", "row");
+    row.dataset.app = app.id;
+    row.appendChild(iconNode(app));
+    var txt = el("div", "txt");
+    txt.appendChild(el("div", "nm", app.n));
+    txt.appendChild(el("div", "ds", catLabel(catOf(app)) + " · 숨김"));
+    row.appendChild(txt);
+    var b = el("button", "showbtn", "보이기");
+    b.type = "button";
+    b.setAttribute("aria-label", app.n + " 다시 보이기");
+    b.addEventListener("click", function(ev){ ev.stopPropagation(); showApp(app); });
+    row.appendChild(b);
+    return row;
   }
   function tileNode(app){
     var t = el("button", "tile");
@@ -807,9 +944,14 @@
     main.innerHTML = "";
     var q = state.q;
 
-    /* 검색 결과 */
+    /* 검색 결과 — 숨긴 앱은 빼고, 카테고리 순서를 따른다 */
     if (q) {
-      var hits = APPS.filter(function(a){ return matchQuery(a, q); });
+      var hitIds = {};
+      APPS.forEach(function(a){ if (!isHidden(a.id) && matchQuery(a, q)) hitIds[a.id] = 1; });
+      var hits = [];
+      state.cats.forEach(function(c){
+        appsIn(c.id).forEach(function(a){ if (hitIds[a.id]) hits.push(a); });
+      });
       if (!hits.length) {
         var em = el("div", "empty");
         em.appendChild(el("div", null, "‘" + q + "’에 맞는 앱이 없어요"));
@@ -828,7 +970,7 @@
 
     /* 자주 쓰는 */
     if (state.cat === "fav") {
-      var favs = state.favs.map(function(id){ return byId[id]; }).filter(Boolean);
+      var favs = state.favs.map(function(id){ return byId[id]; }).filter(Boolean).filter(function(a){ return !isHidden(a.id); });
       if (!favs.length) {
         var em2 = el("div", "empty");
         em2.appendChild(el("div", null, "아직 담은 앱이 없어요"));
@@ -839,7 +981,7 @@
       }
       main.appendChild(section("자주 쓰는", favs.length, function(sec){
         var card = el("div", "card");
-        favs.forEach(function(a){ card.appendChild(rowNode(a)); });
+        favs.forEach(function(a){ card.appendChild(rowNode(a, {noOrder:true})); });
         sec.appendChild(card);
       }));
       return;
@@ -847,7 +989,7 @@
 
     /* 바로가기: 즐겨찾기 + 최근 사용을 한 카드에 (같은 앱이 두 번 나오지 않게) */
     var recents = recentApps();
-    var favApps = state.favs.map(function(id){ return byId[id]; }).filter(Boolean).slice(0, 5);
+    var favApps = state.favs.map(function(id){ return byId[id]; }).filter(Boolean).filter(function(a){ return !isHidden(a.id); }).slice(0, 5);
     if (state.cat === "all" && !state.editing && (recents.length || favApps.length)) {
       main.appendChild(section("바로가기", null, function(sec){
         var card = el("div", "quickcard");
@@ -877,12 +1019,12 @@
     var shown = 0;
     state.cats.forEach(function(c){
       if (state.cat !== "all" && state.cat !== c.id) return;
-      var list = appsIn(c.id);
+      var list = visibleAppsIn(c.id);
       if (!list.length && !state.editing) return;
       shown++;
       main.appendChild(section(c.label, list.length, function(sec){
         if (!list.length) {
-          sec.appendChild(el("div", "none", "아직 앱이 없어요 — 편집에서 이 카테고리로 앱을 옮길 수 있어요"));
+          sec.appendChild(el("div", "none", "이 카테고리에 보이는 앱이 없어요 — 편집에서 앱을 이리로 옮길 수 있어요"));
           return;
         }
         var card = el("div", "card");
@@ -892,6 +1034,22 @@
     });
     if (state.cat !== "all" && !shown) {
       main.appendChild(el("div", "none", "이 카테고리에 앱이 없어요\n편집을 누르면 앱을 이리로 옮길 수 있어요"));
+    }
+
+    /* 편집 모드 — 숨긴 앱 되살리기 */
+    if (state.editing) {
+      var hids = hiddenApps();
+      var hsec = section("숨긴 앱", hids.length, function(sec){
+        if (!hids.length) {
+          sec.appendChild(el("div", "none", "숨긴 앱이 없어요\n앱 행의 눈 아이콘을 누르면 여기로 옮겨져요"));
+          return;
+        }
+        var card = el("div", "card");
+        hids.forEach(function(a){ card.appendChild(hiddenRowNode(a)); });
+        sec.appendChild(card);
+      });
+      hsec.className += " hidden-sec";
+      main.appendChild(hsec);
     }
   }
 
@@ -933,7 +1091,7 @@
     b.textContent = on ? "완료" : "편집";
     renderChips();
     render();
-    if (on) toast("앱을 누르면 카테고리를 옮길 수 있어요");
+    if (on) toast("▲▼로 순서를 바꾸고, 눈 아이콘으로 앱을 숨겨요");
   }
   $("#btnEdit").addEventListener("click", function(){ setEditing(!state.editing); });
   $("#btnCatManage").addEventListener("click", openCats);
@@ -1011,7 +1169,10 @@
       if (f && a.n.toLowerCase().indexOf(f) < 0) return;
       var row = el("div", "lrow");
       row.appendChild(iconNode(a));
-      row.appendChild(el("div", "lname", a.n));
+      var nmEl = el("div", "lname");
+      nmEl.appendChild(el("span", "tx", a.n));
+      if (isHidden(a.id)) nmEl.appendChild(el("span", "lbadge", "숨김"));
+      row.appendChild(nmEl);
       var rs = el("button", "mini", "↺ 기본");
       rs.type = "button";
       rs.title = "기본 주소로 되돌리기";
@@ -1052,10 +1213,12 @@
   }
   function configObject(){
     return {
-      app:"app-hub", version:2, openMode:state.mode,
+      app:"app-hub", version:3, openMode:state.mode,
       links: state.links,
       cats: state.cats,
-      appCat: state.appCat
+      appCat: state.appCat,
+      appOrder: state.order,
+      hidden: state.hidden
     };
   }
   function refreshBulk(){
@@ -1109,7 +1272,7 @@
       });
       inp.addEventListener("keydown", function(ev){ if (ev.key === "Enter") inp.blur(); });
       row.appendChild(inp);
-      row.appendChild(el("span", "ccnt", String(appsIn(c.id).length)));
+      row.appendChild(el("span", "ccnt", String(visibleAppsIn(c.id).length)));
 
       var up = el("button", "mv", "▲");
       up.type = "button";
@@ -1156,7 +1319,7 @@
     if (ev.key === "Enter") { ev.preventDefault(); $("#btnAddCat").click(); }
   });
   $("#btnResetCats").addEventListener("click", function(){
-    ask("카테고리 이름·순서와 앱 분류를 처음 상태로 되돌릴까요?\n연결 주소와 즐겨찾기는 그대로 둡니다.",
+    ask("카테고리 이름·순서, 앱 분류, 앱 순서·숨김을 처음 상태로 되돌릴까요?\n연결 주소와 즐겨찾기는 그대로 둡니다.",
       "되돌리기", function(){ resetCategories(); }, true);
   });
 
@@ -1172,7 +1335,7 @@
       b.dataset.cat = c.id;
       b.setAttribute("aria-current", c.id === cur ? "true" : "false");
       b.appendChild(el("span", "n", c.label));
-      b.appendChild(el("span", "c", String(appsIn(c.id).length) + (c.id === cur ? " ✓" : "")));
+      b.appendChild(el("span", "c", String(visibleAppsIn(c.id).length) + (c.id === cur ? " ✓" : "")));
       b.addEventListener("click", function(){
         if (!pickApp) return;
         state.appCat[pickApp.id] = c.id;
@@ -1254,7 +1417,7 @@
     var src = obj.links && typeof obj.links === "object" && !Array.isArray(obj.links) ? obj.links : obj;
     var count = 0, unknown = 0;
     Object.keys(src).forEach(function(k){
-      if (k === "app" || k === "version" || k === "openMode" || k === "links" || k === "cats" || k === "appCat") return;
+      if (k === "app" || k === "version" || k === "openMode" || k === "links" || k === "cats" || k === "appCat" || k === "appOrder" || k === "hidden") return;
       var v = src[k];
       if (typeof v !== "string") return;
       var val = v.trim();
@@ -1290,9 +1453,27 @@
     }
     if (classApplied && state.cat !== "all" && state.cat !== "fav" && catIds().indexOf(state.cat) < 0) state.cat = "all";
 
+    /* 앱 순서·숨김 — 파일에 들어 있을 때만 덮어쓴다(예전 형식은 건드리지 않음) */
+    var orderApplied = false, hideApplied = false;
+    if (obj.appOrder && typeof obj.appOrder === "object" && !Array.isArray(obj.appOrder)) {
+      var orderIn = sanitizeOrder(obj.appOrder);
+      if (Object.keys(orderIn).length) {
+        state.order = orderIn;
+        saveOrder();
+        orderApplied = true;
+      }
+    }
+    if (Array.isArray(obj.hidden)) {
+      state.hidden = sanitizeHidden(obj.hidden);
+      saveHidden();
+      hideApplied = true;
+    }
+
     var parts = [];
     if (count) parts.push(count + "개 연결 주소");
     if (classApplied) parts.push("카테고리·분류");
+    if (orderApplied) parts.push("앱 순서");
+    if (hideApplied) parts.push("숨김 상태");
     if (parts.length) return {ok:true, count:count, msg: parts.join(" · ") + "를 적용했어요"};
     return {ok:false, msg: unknown ? "이 허브에 없는 앱 이름이에요" : "적용할 연결 주소가 없어요"};
   }
