@@ -1,5 +1,5 @@
 /* 내 앱 허브 서비스 워커 — 화면 껍데기만 저장하고, 앱 아이콘·앱 페이지는 건드리지 않습니다. */
-var SHELL_CACHE = "apphub-shell-v2";
+var SHELL_CACHE = "apphub-shell-v3";
 var SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function(event){

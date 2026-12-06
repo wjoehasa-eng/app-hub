@@ -82,6 +82,54 @@
     box-shadow:inset 0 0 0 1px var(--line);
   }
   .chip[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:none}
+  .chip.add{color:var(--blue);background:var(--blue-weak);box-shadow:none;font-weight:700}
+
+  /* 편집 */
+  .edit-btn{
+    height:34px;padding:0 12px;border-radius:10px;background:var(--card);color:var(--ink2);
+    font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line);flex:0 0 auto;
+  }
+  .edit-btn[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+  .editbar{display:none;align-items:center;gap:8px;padding:0 18px 10px}
+  body.editing .editbar{display:flex}
+  .editbar .txt{flex:1;font-size:12.5px;color:var(--ink3);font-weight:600;line-height:1.4}
+  .editbar .mini{background:var(--card);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+  @media (min-width:900px){ .editbar{padding-left:24px;padding-right:24px} }
+  .catbtn{
+    flex:0 0 auto;max-width:42%;display:flex;align-items:center;gap:4px;height:32px;
+    padding:0 8px 0 10px;border-radius:9px;background:#F2F4F6;color:var(--ink2);font-size:12px;font-weight:700;
+  }
+  .catbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .catbtn:active{background:#E5E8EB}
+  body.editing .star{display:none}
+  .none{background:var(--card);border-radius:var(--r-card);padding:18px 16px;text-align:center;font-size:13px;color:var(--ink3);line-height:1.6;white-space:pre-line}
+
+  /* 카테고리 편집 목록 */
+  .crow{display:grid;grid-template-columns:1fr auto auto auto auto;gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid #F2F4F6}
+  .crow:last-child{border-bottom:0}
+  .crow .cname{width:100%;min-width:0;height:38px;border:0;border-radius:10px;background:#F2F4F6;padding:0 10px;font-size:13.5px;font-weight:600;outline:none}
+  .crow .cname:focus{box-shadow:inset 0 0 0 1.5px var(--blue);background:#fff}
+  .crow .ccnt{font-size:11.5px;color:var(--ink3);font-weight:700;min-width:20px;text-align:center}
+  .crow .mv{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);font-size:11px}
+  .crow .mv:active{background:#F2F4F6}
+  .crow .mv[disabled]{opacity:.22}
+  .crow .del{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#F04452;font-size:12px}
+  .crow .del:active{background:#FFEBEE}
+
+  /* 분류 옮기기 */
+  .pick{display:flex;align-items:center;gap:8px;width:100%;padding:13px 12px;border-radius:12px;background:#F2F4F6;font-size:14px;font-weight:600;margin-bottom:6px;text-align:left}
+  .pick .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick .c{font-size:11.5px;color:var(--ink3);font-weight:700;flex:0 0 auto}
+  .pick[aria-current="true"]{background:var(--blue-weak);color:#1B64DA}
+  .pick[aria-current="true"] .c{color:var(--blue)}
+  .pick:active{background:#E5E8EB}
+
+  /* 확인 대화상자 */
+  .dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.42);display:grid;place-items:center;padding:24px}
+  .dlgbox{background:#fff;border-radius:18px;padding:22px 18px 16px;max-width:360px;width:100%;box-shadow:0 18px 44px -14px rgba(0,0,0,.35)}
+  .dlgbox p{margin:0 0 16px;font-size:14.5px;line-height:1.65;color:var(--ink);white-space:pre-line}
+  .dlg .btn.danger-solid{background:#F04452;color:#fff}
+  .dlg .btn.danger-solid:active{background:#D93B48}
 
   /* sections */
   main{padding:14px 18px 0}
@@ -160,6 +208,7 @@
   .bulk{width:100%;height:120px;border-radius:12px;border:0;background:#F2F4F6;padding:10px 12px;font-size:11.5px;
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.5;resize:vertical;outline:none;white-space:pre;overflow:auto}
   .bulk:focus{box-shadow:inset 0 0 0 1.5px var(--blue);background:#fff}
+  .ssec > .btn{width:100%}
   .btns{display:flex;gap:8px;margin-top:8px}
   .btn{flex:1;height:44px;border-radius:12px;background:#F2F4F6;font-size:14px;font-weight:700;color:var(--ink2)}
   .btn:active{background:#E5E8EB}
@@ -181,6 +230,7 @@
   <header class="hdr">
     <h1>내 앱</h1>
     <button class="install-btn" id="btnInstall" hidden>홈 화면에 추가</button>
+    <button class="edit-btn" id="btnEdit" type="button" aria-pressed="false" aria-label="앱 분류 편집">편집</button>
     <button class="icon-btn" id="btnSettings" aria-label="연결 설정" title="연결 설정">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="3"></circle>
@@ -200,8 +250,12 @@
       </button>
     </div>
     <nav class="chips" id="chips" aria-label="카테고리"></nav>
+    <div class="editbar" id="editBar">
+      <span class="txt">앱을 누르면 카테고리를 옮길 수 있어요</span>
+      <button class="mini" id="btnCatManage" type="button">카테고리 편집</button>
+    </div>
     <main id="main"></main>
-    <p class="foot">앱 오른쪽 ★를 누르면 자주 쓰는 앱으로 모이고, ⚙️ 연결 설정에서 앱별 연결 주소를 넣을 수 있어요.</p>
+    <p class="foot">앱 오른쪽 ★를 누르면 자주 쓰는 앱으로 모이고, <b>편집</b>에서 앱 분류와 카테고리를 직접 바꿀 수 있어요. ⚙️ 연결 설정에는 앱별 연결 주소를 넣습니다.</p>
   </div>
 </div>
 
@@ -231,8 +285,14 @@
     </div>
 
     <div class="ssec">
-      <h3>연결 설정 한 번에 옮기기</h3>
-      <p class="hint">아래 JSON을 복사해 두면 새 폰이나 PC에서 붙여넣기 한 번으로 같은 연결 설정이 됩니다.</p>
+      <h3>카테고리</h3>
+      <p class="hint">카테고리를 만들고 이름·순서를 바꾸며, 앱을 원하는 카테고리로 옮깁니다.</p>
+      <button class="btn" id="btnOpenCats" type="button">카테고리 편집 열기</button>
+    </div>
+
+    <div class="ssec">
+      <h3>설정 한 번에 옮기기 <span style="color:#8B95A1;font-weight:600;font-size:12px">(연결 주소·카테고리)</span></h3>
+      <p class="hint">아래 JSON을 복사해 두면 새 폰이나 PC에서 붙여넣기 한 번으로 같은 연결 설정과 앱 분류가 됩니다.</p>
       <textarea class="bulk" id="bulk" spellcheck="false" aria-label="연결 설정 JSON"></textarea>
       <div class="btns">
         <button class="btn" id="btnCopy" type="button">복사</button>
@@ -255,6 +315,64 @@
     </div>
   </div>
 </section>
+
+<section class="sheet" id="sheetCats" role="dialog" aria-modal="true" aria-labelledby="sheetCatsTitle" aria-hidden="true">
+  <div class="sheet-h">
+    <h2 id="sheetCatsTitle">카테고리 편집</h2>
+    <button class="icon-btn" type="button" data-close aria-label="닫기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <div class="ssec">
+      <h3>새 카테고리</h3>
+      <div class="field">
+        <input id="newCatName" type="text" maxlength="20" placeholder="예: 교회·봉사" aria-label="새 카테고리 이름">
+        <button class="mini" id="btnAddCat" type="button">추가</button>
+      </div>
+      <p class="hint">이름은 20자까지. 만든 카테고리는 칩 바와 목록에 바로 나타납니다.</p>
+    </div>
+    <div class="ssec">
+      <h3>내 카테고리 <span id="catCount" style="font-size:12px;color:#8B95A1;font-weight:600"></span></h3>
+      <p class="hint">이름을 고쳐 쓰면 바로 저장되고, ▲▼로 순서를 바꿉니다. 지우면 안에 있던 앱은 첫 번째 카테고리로 옮겨집니다.</p>
+      <div id="catList"></div>
+    </div>
+    <div class="ssec">
+      <button class="btn danger" id="btnResetCats" type="button">기본 분류로 초기화</button>
+      <p class="hint">카테고리 이름·순서와 앱 분류를 처음 상태로 되돌립니다. 연결 주소·즐겨찾기는 그대로 둡니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="sheetPick" role="dialog" aria-modal="true" aria-labelledby="sheetPickTitle" aria-hidden="true">
+  <div class="sheet-h">
+    <h2 id="sheetPickTitle">분류 옮기기</h2>
+    <button class="icon-btn" type="button" data-close aria-label="닫기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E5968" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <p class="hint" id="pickAppName" style="margin:0 2px 12px"></p>
+    <div id="pickList"></div>
+    <div class="ssec" style="margin-top:16px">
+      <h3>새 카테고리로 바로 옮기기</h3>
+      <div class="field">
+        <input id="pickNewName" type="text" maxlength="20" placeholder="새 카테고리 이름" aria-label="새 카테고리 이름">
+        <button class="mini" id="btnPickNew" type="button">만들고 옮기기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgMsg" aria-hidden="true" hidden>
+  <div class="dlgbox">
+    <p id="dlgMsg"></p>
+    <div class="btns" style="margin-top:0">
+      <button class="btn" id="dlgNo" type="button">취소</button>
+      <button class="btn pri" id="dlgYes" type="button">확인</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -330,23 +448,52 @@
     a.icon = BASE + (ICON_OVERRIDE[a.id] || a.p + "icon-192.png");
   });
 
-  var CATS = [
-    {id:"all",   label:"전체"},
-    {id:"fav",   label:"자주 쓰는"},
-    {id:"family",label:"가족·일상"},
-    {id:"kids",  label:"아이·학습"},
-    {id:"money", label:"재테크·자산"},
-    {id:"school",label:"학교·업무"},
-    {id:"health",label:"건강·생활"},
-    {id:"tools", label:"도구·기록"}
+  /* 기본 카테고리 — 처음 값. 사용자가 이름·순서·구성을 바꾸면 apphub.cats.v1에 저장한다. */
+  var DEFAULT_CATS = [
+    {id:"family", label:"가족·일상"},
+    {id:"kids",   label:"아이·학습"},
+    {id:"money",  label:"재테크·자산"},
+    {id:"school", label:"학교·업무"},
+    {id:"health", label:"건강·생활"},
+    {id:"tools",  label:"도구·기록"}
   ];
-  var CAT_LABEL = {};
-  CATS.forEach(function(c){ CAT_LABEL[c.id] = c.label; });
+
+  var byId = {};
+  APPS.forEach(function(a){ byId[a.id] = a; });
+
+  function cloneCats(list){
+    return list.map(function(c){ return {id:c.id, label:c.label}; });
+  }
+  /* 저장된·가져온 카테고리 목록 검사. 쓸 수 있는 항목이 없으면 null */
+  function sanitizeCats(raw){
+    if (!Array.isArray(raw)) return null;
+    var out = [], seen = {};
+    raw.forEach(function(c){
+      if (!c || typeof c !== "object") return;
+      var id = typeof c.id === "string" ? c.id.trim() : "";
+      var label = typeof c.label === "string" ? c.label.trim() : "";
+      if (!/^[A-Za-z0-9_-]{1,24}$/.test(id)) return;
+      if (id === "all" || id === "fav") return;
+      if (!label || seen[id]) return;
+      seen[id] = 1;
+      out.push({id:id, label:label.slice(0, 20)});
+    });
+    return out.length ? out : null;
+  }
+  function sanitizeAppCat(raw){
+    var out = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function(k){
+      if (typeof raw[k] === "string" && byId[k]) out[k] = raw[k];
+    });
+    return out;
+  }
 
   /* ── 저장소 ── */
   var LS = {
     links:"apphub.links.v1", favs:"apphub.favs.v1", recent:"apphub.recent.v1",
-    mode:"apphub.openMode.v1", cfg:"apphub.cfgUrl.v1"
+    mode:"apphub.openMode.v1", cfg:"apphub.cfgUrl.v1",
+    cats:"apphub.cats.v1", appCat:"apphub.appCat.v1"
   };
   function read(key, fallback){
     try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -362,15 +509,105 @@
     recent: read(LS.recent, []),
     mode: read(LS.mode, "newtab"),
     cfg: read(LS.cfg, ""),
+    cats: sanitizeCats(read(LS.cats, null)) || cloneCats(DEFAULT_CATS),
+    appCat: sanitizeAppCat(read(LS.appCat, {})),
+    editing: false,
     q: "",
     cat: "all"
   };
+  if (!state.links || typeof state.links !== "object" || Array.isArray(state.links)) state.links = {};
   if (!Array.isArray(state.favs)) state.favs = [];
   if (!Array.isArray(state.recent)) state.recent = [];
   if (state.mode !== "self") state.mode = "newtab";
 
-  var byId = {};
-  APPS.forEach(function(a){ byId[a.id] = a; });
+  /* ── 카테고리 헬퍼 ── */
+  function catIds(){ return state.cats.map(function(c){ return c.id; }); }
+  function catLabel(id){
+    for (var i = 0; i < state.cats.length; i++) if (state.cats[i].id === id) return state.cats[i].label;
+    return "미분류";
+  }
+  function catOf(app){
+    var ids = catIds();
+    var v = state.appCat[app.id];
+    if (v && ids.indexOf(v) >= 0) return v;
+    if (ids.indexOf(app.c) >= 0) return app.c;
+    return ids[0] || "uncat";
+  }
+  function appsIn(id){ return APPS.filter(function(a){ return catOf(a) === id; }); }
+  function saveCats(){ write(LS.cats, state.cats); }
+  function saveAppCat(){ write(LS.appCat, state.appCat); }
+  function newCatId(){
+    var id;
+    do {
+      id = "u" + Date.now().toString(36).slice(-4) + Math.floor(Math.random() * 1296).toString(36);
+    } while (catIds().indexOf(id) >= 0);
+    return id;
+  }
+  function addCategory(name){
+    name = (name || "").trim().slice(0, 20);
+    if (!name) { toast("카테고리 이름을 넣어 주세요"); return null; }
+    if (state.cats.some(function(c){ return c.label === name; })) { toast("같은 이름의 카테고리가 있어요"); return null; }
+    var c = {id:newCatId(), label:name};
+    state.cats.push(c);
+    saveCats();
+    renderChips();
+    render();
+    toast("‘" + name + "’ 카테고리를 만들었어요");
+    return c;
+  }
+  function renameCategory(id, value){
+    var label = (value || "").trim().slice(0, 20);
+    var c = null;
+    state.cats.forEach(function(x){ if (x.id === id) c = x; });
+    if (!c) return false;
+    if (!label) { toast("이름은 비울 수 없어요"); return false; }
+    if (state.cats.some(function(x){ return x.id !== id && x.label === label; })) { toast("같은 이름의 카테고리가 있어요"); return false; }
+    if (c.label === label) return true;
+    c.label = label;
+    saveCats();
+    renderChips();
+    render();
+    toast("카테고리 이름을 바꿨어요");
+    return true;
+  }
+  function moveCategory(idx, dir){
+    var j = idx + dir;
+    if (j < 0 || j >= state.cats.length) return;
+    var tmp = state.cats[idx];
+    state.cats[idx] = state.cats[j];
+    state.cats[j] = tmp;
+    saveCats();
+    renderCats();
+    renderChips();
+    render();
+  }
+  function deleteCategory(id){
+    var idx = -1, label = "";
+    state.cats.forEach(function(c, i){ if (c.id === id) { idx = i; label = c.label; } });
+    if (idx < 0) return;
+    if (state.cats.length < 2) { toast("카테고리는 최소 한 개는 있어야 해요"); return; }
+    var members = appsIn(id).map(function(a){ return a.id; });
+    state.cats = state.cats.filter(function(c){ return c.id !== id; });
+    var target = state.cats[0].id;
+    members.forEach(function(aid){ state.appCat[aid] = target; });
+    if (state.cat === id) state.cat = "all";
+    saveCats();
+    saveAppCat();
+    renderCats();
+    renderChips();
+    render();
+    toast("‘" + label + "’" + josa(label, "을", "를") + " 지우고 앱 " + members.length + "개를 ‘" + catLabel(target) + "’" + josa(catLabel(target), "으로", "로") + " 옮겼어요");
+  }
+  function resetCategories(){
+    state.cats = cloneCats(DEFAULT_CATS);
+    state.appCat = {};
+    try { localStorage.removeItem(LS.cats); localStorage.removeItem(LS.appCat); } catch(e){}
+    state.cat = "all";
+    renderCats();
+    renderChips();
+    render();
+    toast("기본 분류로 되돌렸어요");
+  }
 
   /* ── 유틸 ── */
   function $(s, r){ return (r||document).querySelector(s); }
@@ -387,6 +624,16 @@
     t.classList.add("on");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 1900);
+  }
+  function josaHasBatchim(word){
+    var s = (word || "").trim();
+    if (!s) return false;
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return (c - 0xAC00) % 28 !== 0;
+  }
+  function josa(word, withBatchim, withoutBatchim){
+    return josaHasBatchim(word) ? withBatchim : withoutBatchim;
   }
   function hash(str){
     var h = 0, i;
@@ -466,7 +713,7 @@
   /* ── 렌더 ── */
   function matchQuery(app, q){
     if (!q) return true;
-    var hay = (app.n + " " + app.d + " " + (app.k || "") + " " + CAT_LABEL[app.c]).toLowerCase().replace(/\s+/g, "");
+    var hay = (app.n + " " + app.d + " " + (app.k || "") + " " + catLabel(catOf(app))).toLowerCase().replace(/\s+/g, "");
     return hay.indexOf(q.toLowerCase().replace(/\s+/g, "")) >= 0;
   }
   function rowNode(app){
@@ -485,27 +732,47 @@
     txt.appendChild(el("div", "ds", app.d));
     row.appendChild(txt);
 
-    var star = el("button", "star");
-    star.type = "button";
-    star.setAttribute("aria-pressed", isFav(app.id) ? "true" : "false");
-    star.setAttribute("aria-label", app.n + " 즐겨찾기");
-    star.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="' + (isFav(app.id) ? "currentColor" : "none") +
-      '" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9z"/></svg>';
-    star.addEventListener("click", function(ev){
-      ev.stopPropagation();
-      toggleFav(app.id);
-    });
-    row.appendChild(star);
+    if (state.editing) {
+      var cur = catOf(app);
+      var cb = el("button", "catbtn");
+      cb.type = "button";
+      cb.dataset.cat = cur;
+      cb.setAttribute("aria-label", app.n + " 카테고리 바꾸기 · 지금 " + catLabel(cur));
+      cb.appendChild(el("span", null, catLabel(cur)));
+      cb.insertAdjacentHTML("beforeend", '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+      cb.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        openPick(app);
+      });
+      row.appendChild(cb);
+    } else {
+      var star = el("button", "star");
+      star.type = "button";
+      star.setAttribute("aria-pressed", isFav(app.id) ? "true" : "false");
+      star.setAttribute("aria-label", app.n + " 즐겨찾기");
+      star.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="' + (isFav(app.id) ? "currentColor" : "none") +
+        '" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9z"/></svg>';
+      star.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        toggleFav(app.id);
+      });
+      row.appendChild(star);
+    }
 
     row.addEventListener("click", function(ev){
-      if (ev.target.closest(".star")) return;
+      if (ev.target.closest(".star, .catbtn")) return;
+      if (state.editing) { openPick(app); return; }
       pushRecent(app.id);
       openUrl(app);
     });
     row.addEventListener("keydown", function(ev){
-      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pushRecent(app.id); openUrl(app); }
-      if (ev.key === "f") { toggleFav(app.id); }
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        if (state.editing) { openPick(app); return; }
+        pushRecent(app.id); openUrl(app);
+      }
+      if (ev.key === "f" && !state.editing) { toggleFav(app.id); }
     });
     return row;
   }
@@ -581,7 +848,7 @@
     /* 바로가기: 즐겨찾기 + 최근 사용을 한 카드에 (같은 앱이 두 번 나오지 않게) */
     var recents = recentApps();
     var favApps = state.favs.map(function(id){ return byId[id]; }).filter(Boolean).slice(0, 5);
-    if (state.cat === "all" && (recents.length || favApps.length)) {
+    if (state.cat === "all" && !state.editing && (recents.length || favApps.length)) {
       main.appendChild(section("바로가기", null, function(sec){
         var card = el("div", "quickcard");
         if (favApps.length) {
@@ -606,25 +873,36 @@
       }));
     }
 
-    /* 카테고리별 카드 */
-    var cats = CATS.filter(function(c){ return c.id !== "all" && c.id !== "fav"; });
-    cats.forEach(function(c){
+    /* 카테고리별 카드 — 사용자가 만든 순서 그대로 */
+    var shown = 0;
+    state.cats.forEach(function(c){
       if (state.cat !== "all" && state.cat !== c.id) return;
-      var list = APPS.filter(function(a){ return a.c === c.id; });
-      if (!list.length) return;
+      var list = appsIn(c.id);
+      if (!list.length && !state.editing) return;
+      shown++;
       main.appendChild(section(c.label, list.length, function(sec){
+        if (!list.length) {
+          sec.appendChild(el("div", "none", "아직 앱이 없어요 — 편집에서 이 카테고리로 앱을 옮길 수 있어요"));
+          return;
+        }
         var card = el("div", "card");
         list.forEach(function(a){ card.appendChild(rowNode(a)); });
         sec.appendChild(card);
       }));
     });
+    if (state.cat !== "all" && !shown) {
+      main.appendChild(el("div", "none", "이 카테고리에 앱이 없어요\n편집을 누르면 앱을 이리로 옮길 수 있어요"));
+    }
   }
 
   /* ── 칩 ── */
   function renderChips(){
     var box = $("#chips");
     box.innerHTML = "";
-    CATS.forEach(function(c){
+    var ids = catIds();
+    if (state.cat !== "all" && state.cat !== "fav" && ids.indexOf(state.cat) < 0) state.cat = "all";
+    var list = [{id:"all", label:"전체"}, {id:"fav", label:"자주 쓰는"}].concat(state.cats);
+    list.forEach(function(c){
       var b = el("button", "chip", c.label);
       b.type = "button";
       b.dataset.cat = c.id;
@@ -637,7 +915,32 @@
       });
       box.appendChild(b);
     });
+    if (state.editing) {
+      var add = el("button", "chip add", "＋ 카테고리");
+      add.type = "button";
+      add.setAttribute("aria-label", "카테고리 만들기·편집");
+      add.addEventListener("click", openCats);
+      box.appendChild(add);
+    }
   }
+
+  /* ── 편집 모드 ── */
+  function setEditing(on){
+    state.editing = on;
+    document.body.classList.toggle("editing", on);
+    var b = $("#btnEdit");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.textContent = on ? "완료" : "편집";
+    renderChips();
+    render();
+    if (on) toast("앱을 누르면 카테고리를 옮길 수 있어요");
+  }
+  $("#btnEdit").addEventListener("click", function(){ setEditing(!state.editing); });
+  $("#btnCatManage").addEventListener("click", openCats);
+  $("#btnOpenCats").addEventListener("click", function(){
+    closeSheetEl(sheet);
+    setTimeout(openCats, 260);
+  });
 
   /* ── 검색 ── */
   var qEl = $("#q"), qClear = $("#qclear");
@@ -656,8 +959,46 @@
     $(".hdr").classList.toggle("shadow", $("#scroll").scrollTop > 6);
   }, {passive:true});
 
-  /* ── 설정 시트 ── */
-  var sheet = $("#sheet"), dim = $("#dim");
+  /* ── 시트 공통 ── */
+  var sheet = $("#sheet"), sheetCats = $("#sheetCats"), sheetPick = $("#sheetPick"), dim = $("#dim");
+  function openSheetEl(s){
+    dim.hidden = false;
+    requestAnimationFrame(function(){ dim.classList.add("on"); });
+    s.setAttribute("aria-hidden", "false");
+    s.classList.add("on");
+    document.body.style.overflow = "hidden";
+    var body = s.querySelector(".sheet-body");
+    if (body) body.scrollTop = 0;
+  }
+  function closeSheetEl(s){
+    if (!s) return;
+    s.classList.remove("on");
+    s.setAttribute("aria-hidden", "true");
+    dim.classList.remove("on");
+    document.body.style.overflow = "";
+    setTimeout(function(){ if (!document.querySelector(".sheet.on")) dim.hidden = true; }, 240);
+    render();
+  }
+  /* 확인 대화상자 (삭제·초기화 전 확인) */
+  var dlg = $("#dlg"), dlgMsg = $("#dlgMsg"), dlgYes = $("#dlgYes"), dlgNo = $("#dlgNo"), dlgOk = null;
+  function ask(msg, okLabel, onOk, danger){
+    dlgMsg.textContent = msg;
+    dlgYes.textContent = okLabel || "확인";
+    dlgYes.classList.toggle("danger-solid", !!danger);
+    dlg.hidden = false;
+    dlg.setAttribute("aria-hidden", "false");
+    dlgOk = onOk;
+    setTimeout(function(){ dlgYes.focus(); }, 40);
+  }
+  function hideDlg(){
+    dlg.hidden = true;
+    dlg.setAttribute("aria-hidden", "true");
+    dlgOk = null;
+  }
+  dlgNo.addEventListener("click", hideDlg);
+  dlgYes.addEventListener("click", function(){ var fn = dlgOk; hideDlg(); if (fn) fn(); });
+  dlg.addEventListener("click", function(ev){ if (ev.target === dlg) hideDlg(); });
+
   function linkCountText(){
     var n = Object.keys(state.links).length;
     return n ? n + "개 연결됨" : "";
@@ -710,20 +1051,20 @@
     $("#linkCount").textContent = linkCountText();
   }
   function configObject(){
-    return {app:"app-hub", version:1, openMode:state.mode, links: state.links};
+    return {
+      app:"app-hub", version:2, openMode:state.mode,
+      links: state.links,
+      cats: state.cats,
+      appCat: state.appCat
+    };
   }
   function refreshBulk(){
     $("#bulk").value = JSON.stringify(configObject(), null, 1);
   }
   function openSheet(){
-    dim.hidden = false;
-    requestAnimationFrame(function(){ dim.classList.add("on"); });
-    sheet.setAttribute("aria-hidden", "false");
-    sheet.classList.add("on");
-    document.body.style.overflow = "hidden";
+    openSheetEl(sheet);
     renderLinks();
     refreshBulk();
-    $(".sheet-body").scrollTop = 0;
     $("#lfilter").value = "";
     $("#segOpen").querySelectorAll("button").forEach(function(b){
       b.setAttribute("aria-pressed", state.mode === b.dataset.mode ? "true" : "false");
@@ -732,19 +1073,141 @@
     $("#cfgState").textContent = state.cfg ? "저장됨 · 열 때마다 확인합니다" : "";
     setTimeout(function(){ $("#btnClose").focus(); }, 60);
   }
-  function closeSheet(){
-    sheet.classList.remove("on");
-    dim.classList.remove("on");
-    sheet.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    setTimeout(function(){ dim.hidden = true; }, 240);
-    render();
+  function closeAllSheets(){
+    var open = document.querySelector(".sheet.on");
+    if (open) closeSheetEl(open);
   }
   $("#btnSettings").addEventListener("click", openSheet);
-  $("#btnClose").addEventListener("click", closeSheet);
-  dim.addEventListener("click", closeSheet);
+  $("#btnClose").addEventListener("click", closeAllSheets);
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.addEventListener("click", closeAllSheets);
+  });
+  dim.addEventListener("click", closeAllSheets);
   document.addEventListener("keydown", function(ev){
-    if (ev.key === "Escape" && sheet.classList.contains("on")) closeSheet();
+    if (ev.key !== "Escape") return;
+    if (!dlg.hidden) { hideDlg(); return; }
+    closeAllSheets();
+  });
+
+  /* ── 카테고리 편집 시트 ── */
+  function renderCats(){
+    var box = $("#catList");
+    box.innerHTML = "";
+    $("#catCount").textContent = state.cats.length + "개";
+    state.cats.forEach(function(c, i){
+      var row = el("div", "crow");
+      row.dataset.cat = c.id;
+
+      var inp = document.createElement("input");
+      inp.className = "cname";
+      inp.type = "text";
+      inp.maxLength = 20;
+      inp.value = c.label;
+      inp.setAttribute("aria-label", c.label + " 이름 고치기");
+      inp.addEventListener("change", function(){
+        if (!renameCategory(c.id, inp.value)) inp.value = catLabel(c.id);
+        else renderCats();
+      });
+      inp.addEventListener("keydown", function(ev){ if (ev.key === "Enter") inp.blur(); });
+      row.appendChild(inp);
+      row.appendChild(el("span", "ccnt", String(appsIn(c.id).length)));
+
+      var up = el("button", "mv", "▲");
+      up.type = "button";
+      up.disabled = i === 0;
+      up.setAttribute("aria-label", c.label + " 위로 올리기");
+      up.addEventListener("click", function(){ moveCategory(i, -1); });
+      row.appendChild(up);
+
+      var dn = el("button", "mv", "▼");
+      dn.type = "button";
+      dn.disabled = i === state.cats.length - 1;
+      dn.setAttribute("aria-label", c.label + " 아래로 내리기");
+      dn.addEventListener("click", function(){ moveCategory(i, 1); });
+      row.appendChild(dn);
+
+      var del = el("button", "del", "✕");
+      del.type = "button";
+      del.setAttribute("aria-label", c.label + " 카테고리 삭제");
+      del.addEventListener("click", function(){
+        var others = state.cats.filter(function(x){ return x.id !== c.id; });
+        if (!others.length) { toast("카테고리는 최소 한 개는 있어야 해요"); return; }
+        var n = appsIn(c.id).length;
+        ask("‘" + c.label + "’ 카테고리를 지울까요?" + (n ? "\n안에 있던 앱 " + n + "개는 ‘" + others[0].label + "’" + josa(others[0].label, "으로", "로") + " 옮겨요." : ""),
+          "지우기", function(){ deleteCategory(c.id); }, true);
+      });
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+    if (!state.cats.length) box.appendChild(el("p", "hint", "카테고리가 없어요"));
+  }
+  function openCats(){
+    renderCats();
+    $("#newCatName").value = "";
+    openSheetEl(sheetCats);
+  }
+  $("#btnAddCat").addEventListener("click", function(){
+    var c = addCategory($("#newCatName").value);
+    if (!c) return;
+    $("#newCatName").value = "";
+    renderCats();
+    $("#newCatName").focus();
+  });
+  $("#newCatName").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") { ev.preventDefault(); $("#btnAddCat").click(); }
+  });
+  $("#btnResetCats").addEventListener("click", function(){
+    ask("카테고리 이름·순서와 앱 분류를 처음 상태로 되돌릴까요?\n연결 주소와 즐겨찾기는 그대로 둡니다.",
+      "되돌리기", function(){ resetCategories(); }, true);
+  });
+
+  /* ── 앱 분류 옮기기 시트 ── */
+  var pickApp = null;
+  function renderPickList(){
+    var box = $("#pickList");
+    box.innerHTML = "";
+    var cur = pickApp ? catOf(pickApp) : "";
+    state.cats.forEach(function(c){
+      var b = el("button", "pick");
+      b.type = "button";
+      b.dataset.cat = c.id;
+      b.setAttribute("aria-current", c.id === cur ? "true" : "false");
+      b.appendChild(el("span", "n", c.label));
+      b.appendChild(el("span", "c", String(appsIn(c.id).length) + (c.id === cur ? " ✓" : "")));
+      b.addEventListener("click", function(){
+        if (!pickApp) return;
+        state.appCat[pickApp.id] = c.id;
+        saveAppCat();
+        var nm = pickApp.n;
+        closeSheetEl(sheetPick);
+        renderChips();
+        render();
+        toast("‘" + nm + "’ → " + c.label);
+      });
+      box.appendChild(b);
+    });
+  }
+  function openPick(app){
+    pickApp = app;
+    $("#pickAppName").textContent = "‘" + app.n + "’ · 지금 [" + catLabel(catOf(app)) + "]";
+    $("#pickNewName").value = "";
+    renderPickList();
+    openSheetEl(sheetPick);
+  }
+  $("#btnPickNew").addEventListener("click", function(){
+    if (!pickApp) return;
+    var c = addCategory($("#pickNewName").value);
+    if (!c) return;
+    state.appCat[pickApp.id] = c.id;
+    saveAppCat();
+    var nm = pickApp.n;
+    closeSheetEl(sheetPick);
+    renderChips();
+    render();
+    toast("‘" + nm + "’ → " + c.label);
+  });
+  $("#pickNewName").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") { ev.preventDefault(); $("#btnPickNew").click(); }
   });
 
   $("#segOpen").addEventListener("click", function(ev){
@@ -781,16 +1244,18 @@
     var result = applyConfig(obj);
     renderLinks();
     refreshBulk();
-    if (result.ok) toast(result.count + "개 연결 주소를 적용했어요");
-    else toast(result.msg);
+    renderChips();
+    render();
+    toast(result.msg);
   });
 
+  /* 설정 JSON 적용. cats·appCat이 들어 있을 때만 분류를 덮어쓴다(예전 {"links":{...}} 형식 하위 호환). */
   function applyConfig(obj){
-    if (!obj || typeof obj !== "object") return {ok:false, msg:"연결 설정 형식이 아니에요"};
-    var src = obj.links && typeof obj.links === "object" ? obj.links : obj;
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {ok:false, msg:"연결 설정 형식이 아니에요"};
+    var src = obj.links && typeof obj.links === "object" && !Array.isArray(obj.links) ? obj.links : obj;
     var count = 0, unknown = 0;
     Object.keys(src).forEach(function(k){
-      if (k === "app" || k === "version" || k === "openMode" || k === "links") return;
+      if (k === "app" || k === "version" || k === "openMode" || k === "links" || k === "cats" || k === "appCat") return;
       var v = src[k];
       if (typeof v !== "string") return;
       var val = v.trim();
@@ -800,13 +1265,37 @@
       state.links[k] = val;
       count++;
     });
+    write(LS.links, state.links);
     if (obj.openMode === "self" || obj.openMode === "newtab") {
       state.mode = obj.openMode;
       write(LS.mode, state.mode);
     }
-    write(LS.links, state.links);
-    if (!count) return {ok:false, msg: unknown ? "이 허브에 없는 앱 이름이에요" : "적용할 연결 주소가 없어요"};
-    return {ok:true, count:count};
+
+    /* 카테고리·분류 — 파일에 있으면 사용자가 맞춰 둔 분류를 그대로 가져온다 */
+    var classApplied = false;
+    var catsIn = sanitizeCats(obj.cats);
+    if (catsIn) {
+      state.cats = catsIn;
+      saveCats();
+      classApplied = true;
+    }
+    if (obj.appCat && typeof obj.appCat === "object" && !Array.isArray(obj.appCat)) {
+      var ids = catIds(), moved = 0;
+      Object.keys(obj.appCat).forEach(function(k){
+        var v = obj.appCat[k];
+        if (!byId[k] || typeof v !== "string" || ids.indexOf(v) < 0) return;
+        state.appCat[k] = v;
+        moved++;
+      });
+      if (moved) { saveAppCat(); classApplied = true; }
+    }
+    if (classApplied && state.cat !== "all" && state.cat !== "fav" && catIds().indexOf(state.cat) < 0) state.cat = "all";
+
+    var parts = [];
+    if (count) parts.push(count + "개 연결 주소");
+    if (classApplied) parts.push("카테고리·분류");
+    if (parts.length) return {ok:true, count:count, msg: parts.join(" · ") + "를 적용했어요"};
+    return {ok:false, msg: unknown ? "이 허브에 없는 앱 이름이에요" : "적용할 연결 주소가 없어요"};
   }
 
   $("#btnResetAll").addEventListener("click", function(){
@@ -858,9 +1347,9 @@
     }).then(function(json){
       var res = applyConfig(json);
       if (res.ok) {
-        renderLinks(); refreshBulk(); render();
-        $("#cfgState").textContent = "설정 주소에서 " + res.count + "개 연결을 읽었어요";
-        if (manual) toast("설정 주소에서 연결 주소를 읽었어요");
+        renderLinks(); refreshBulk(); renderChips(); render();
+        $("#cfgState").textContent = "설정 주소에서 읽었어요 · " + res.msg;
+        if (manual) toast(res.msg);
       } else if (manual) {
         toast(res.msg);
       }
