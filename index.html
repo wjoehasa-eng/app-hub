@@ -155,6 +155,7 @@
   body.editing .row{padding:8px 10px 8px 12px;gap:8px}
   body.editing .row .ds{display:none}
   body.editing .catbtn{max-width:78px;height:30px;padding:0 4px 0 8px;font-size:11.5px;gap:2px}
+  @media (min-width:640px){ body.editing .catbtn{max-width:110px;padding:0 6px 0 10px} }
   .rctl{display:flex;align-items:center;gap:3px;flex:0 0 auto}
   .mvbtn{width:28px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);font-size:10px;background:#F2F4F6}
   .mvbtn:active{background:#E5E8EB}
@@ -164,6 +165,7 @@
   .showbtn{height:32px;padding:0 10px;border-radius:9px;background:var(--blue-weak);color:var(--blue);font-size:12.5px;font-weight:700;flex:0 0 auto}
   .showbtn:active{background:#D6E8FF}
   .sec.hidden-sec .card{background:#F7F8FA}
+  .hidden-sec .row .ds{display:block !important}
 
   /* recent / favorites tiles */
   .quickcard{background:var(--card);border-radius:var(--r-card);padding:10px 6px 8px}
